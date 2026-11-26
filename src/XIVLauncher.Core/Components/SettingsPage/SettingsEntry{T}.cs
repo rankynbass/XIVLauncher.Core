@@ -20,7 +20,11 @@ public class SettingsEntry<T> : SettingsEntry
 
     public Func<bool>? CheckVisibility { get; init; }
 
+    public Func<bool>? CheckEnabled { get; init; }
+
     public override bool IsVisible => CheckVisibility?.Invoke() ?? true;
+
+    public bool IsEnabled => CheckEnabled?.Invoke() ?? true;
 
     public T? Value => this.InternalValue == default ? default : (T)this.InternalValue;
 
@@ -35,6 +39,9 @@ public class SettingsEntry<T> : SettingsEntry
     public override void Draw()
     {
         var type = typeof(T);
+
+        if (!this.IsEnabled)
+            ImGui.BeginDisabled();
 
         if (type == typeof(DirectoryInfo))
         {
@@ -91,6 +98,9 @@ public class SettingsEntry<T> : SettingsEntry
                 ImGui.EndCombo();
             }
         }
+
+        if (!this.IsEnabled)
+            ImGui.EndDisabled();
 
         ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.DalamudGrey);
         if (!string.IsNullOrEmpty(this.Description))

@@ -852,6 +852,8 @@ public class MainPage : Page
 
         Log.Verbose("Game has exited");
         
+        Program.CompatibilityTools?.StopProtonVRHelper();
+
         if (this.rpcRunner != null)
             await this.rpcRunner.StopRpcBridge().ConfigureAwait(false);
         
