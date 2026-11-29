@@ -18,6 +18,7 @@ public static class CoreEnvironmentSettings
     public static bool ClearNvngx => CheckEnvBool("XL_CLEAR_NVNGX");
     public static bool ClearAll => CheckEnvBool("XL_CLEAR_ALL");
     public static bool? UseSteam => CheckEnvBoolOrNull("XL_USE_STEAM"); // Fix for Steam Deck users who lock themselves out
+    public static bool? UseProtonVR => CheckEnvBoolOrNull("XL_PROTON_VR"); // Overrides the VR setting for this session only, not saved
     public static bool IsSteamCompatTool => CheckEnvBool("XL_SCT");
     public static bool UseBuiltinUmu => CheckEnvBool("XL_USE_BUILTIN_UMU");
     public static bool DisableListUpdate => CheckEnvBool("XL_DISABLE_LIST_UPDATE");
@@ -27,6 +28,7 @@ public static class CoreEnvironmentSettings
     public static string? WinePrefix => System.Environment.GetEnvironmentVariable("WINEPREFIX");
     public static string? ProtonPrefix => System.Environment.GetEnvironmentVariable("PROTONPREFIX");
     public static bool IsAppImage => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPIMAGE_ROOT"));
+    public static bool IsFlatpak => File.Exists("/.flatpak-info");
     public static bool MakeSymlink => CheckEnvBool("XL_MAKE_SYMLINK", true);
     
     private static string? userDir = null;

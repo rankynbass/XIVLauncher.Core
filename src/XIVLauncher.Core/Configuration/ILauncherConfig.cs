@@ -147,6 +147,8 @@ public interface ILauncherConfig
 
     public bool? RB_ProtonLoggingVerbose { get; set; }
 
+    public bool? RB_ProtonVREnabled { get; set; }
+
     #endregion
 
     #region RBpatchedApps

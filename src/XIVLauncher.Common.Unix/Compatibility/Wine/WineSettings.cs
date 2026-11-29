@@ -38,9 +38,12 @@ public class WineSettings
     private bool protonLoggingVerbose = false;
     public bool ProtonLoggingVerbose => IsProton && protonLoggingVerbose;
 
+    private bool protonVR = false;
+    public bool ProtonVROn => IsProton && protonVR;
+
     public Dictionary<string, string> EnvVars { get; private set; }
 
-    public WineSettings(IWineRelease wineRelease, IToolRelease umuLauncher, string dlloverrides, XLCorePaths paths, string debugVars, FileInfo logFile, RBWineSyncType wineSync, bool waylandOn, bool protonLogging, bool protonLoggingVerbose)
+    public WineSettings(IWineRelease wineRelease, IToolRelease umuLauncher, string dlloverrides, XLCorePaths paths, string debugVars, FileInfo logFile, RBWineSyncType wineSync, bool waylandOn, bool protonLogging, bool protonLoggingVerbose, bool protonVR)
     {
         this.WineRelease = wineRelease;
         if (wineRelease.IsProton)
@@ -51,6 +54,7 @@ public class WineSettings
             this.UmuLauncher = umuLauncher;
             this.protonLogging = protonLogging;
             this.protonLoggingVerbose = protonLoggingVerbose;
+            this.protonVR = protonVR;
             var libDir = Directory.Exists(Path.Combine(parentPath, "files", "lib64")) ? "lib64" : "lib";
             this.sourceLsc = new FileInfo(Path.Combine(parentPath, "files", libDir, "wine", "x86_64-windows", "lsteamclient.dll"));
         }

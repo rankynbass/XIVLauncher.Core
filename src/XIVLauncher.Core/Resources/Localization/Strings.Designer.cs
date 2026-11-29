@@ -1235,6 +1235,36 @@ namespace XIVLauncher.Core.Resources.Localization {
             }
         }
 
+        internal static string ProtonVRSetting {
+            get {
+                return ResourceManager.GetString("ProtonVRSetting", resourceCulture);
+            }
+        }
+
+        internal static string ProtonVRSettingDescription {
+            get {
+                return ResourceManager.GetString("ProtonVRSettingDescription", resourceCulture);
+            }
+        }
+
+        internal static string ProtonVRFlatpakUnsupported {
+            get {
+                return ResourceManager.GetString("ProtonVRFlatpakUnsupported", resourceCulture);
+            }
+        }
+
+        internal static string ProtonVRForcedOn {
+            get {
+                return ResourceManager.GetString("ProtonVRForcedOn", resourceCulture);
+            }
+        }
+
+        internal static string ProtonVRForcedOff {
+            get {
+                return ResourceManager.GetString("ProtonVRForcedOff", resourceCulture);
+            }
+        }
+
 
         /* DXVK Tab */
         internal static string GPLAsyncSetting {

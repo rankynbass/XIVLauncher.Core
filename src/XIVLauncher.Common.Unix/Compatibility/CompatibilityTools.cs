@@ -303,6 +303,20 @@ public class CompatibilityTools
             }
         }
 
+        if (Settings.ProtonVROn)
+        {
+            Log.Information("[WINE] [Proton VR] Launching through Proton's steam.exe to initialize VR");
+            ProtonVR.Prepare(Settings.Prefix, environment);
+            if (Settings.WaylandOn)
+            {
+                // wineopenxr/winevulkan VR interop fails to create the D3D11 device on winewayland (VK_ERROR_EXTENSION_NOT_PRESENT).
+                Log.Warning("[WINE] [Proton VR] Wayland is not supported with VR, using X11 instead");
+                environment["PROTON_ENABLE_WAYLAND"] = "0";
+            }
+            environment["WINEDLLOVERRIDES"] = GetWineDllOverrides(wineD3D) + ";steam.exe=b";
+            command = ProtonVR.STEAM_HELPER + " " + command;
+        }
+
         var leadProcess = "";
         var extraArgs = "";
         var first = true;
@@ -381,6 +395,12 @@ public class CompatibilityTools
         return (a.Trim(':') + ":" + b.Trim(':')).Trim(':');
     }
 
+    private string GetWineDllOverrides(bool wineD3D)
+    {
+        var ogl = wineD3D || !isDxvkEnabled;
+        return Settings.WineDLLOverrides + (ogl ? "b" : "n,b");
+    }
+
     private Process RunInPrefix(ProcessStartInfo psi, string workingDirectory, IDictionary<string, string> environment, bool redirectOutput, bool writeLog, bool wineD3D)
     {
         psi.RedirectStandardOutput = redirectOutput;
@@ -392,7 +412,7 @@ public class CompatibilityTools
 
         var wineEnvironmentVariables = new Dictionary<string, string>();
 
-        wineEnvironmentVariables.Add("WINEDLLOVERRIDES", Settings.WineDLLOverrides + (ogl ? "b" : "n,b"));
+        wineEnvironmentVariables.Add("WINEDLLOVERRIDES", GetWineDllOverrides(wineD3D));
 
         if (!ogl)
         {
@@ -556,6 +576,27 @@ public class CompatibilityTools
         if (closest == 0 && early != 0) closest = early;
         if (closest != 0) Log.Verbose($"[WINE] Process for {executableName} found using fallback method: {closest}. XLCore pid: {currentProcess.Id}");
         return closest;
+    }
+
+    // Proton's steam.exe doesn't always exit after the game does, which keeps the wineserver alive.
+    public void StopProtonVRHelper()
+    {
+        if (!Settings.ProtonVROn)
+            return;
+
+        var steamHelperPid = GetUnixProcessIdByName("steam.exe");
+        if (steamHelperPid == 0)
+            return;
+
+        try
+        {
+            Process.GetProcessById(steamHelperPid).Kill();
+            Log.Information("[WINE] [Proton VR] Stopped steam.exe (pid {Pid}) after the game exited", steamHelperPid);
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "[WINE] [Proton VR] Could not stop steam.exe (pid {Pid})", steamHelperPid);
+        }
     }
 
     public string UnixToWinePath(string unixPath)

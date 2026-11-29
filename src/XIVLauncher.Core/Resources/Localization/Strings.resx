@@ -664,6 +664,22 @@ It should be an absolute path to a folder containing wine and/or win64 and wines
         <value>Overrides the WINEDEBUG variables. Results in very large file sizes.
 Value used: "+timestamp,+pid,+tid,+seh,+unwind,+threadname,+debugstr,+loaddll,+mscoree"</value>
     </data>
+    <data name="ProtonVRSetting" xml:space="preserve">
+        <value>Initialize VR (SteamVR/OpenXR)</value>
+    </data>
+    <data name="ProtonVRSettingDescription" xml:space="preserve">
+        <value>Lets VR plugins (such as FFXIV VR) use your headset through SteamVR.
+Start SteamVR before launching the game.</value>
+    </data>
+    <data name="ProtonVRFlatpakUnsupported" xml:space="preserve">
+        <value>VR is not available in the flatpak version of XIVLauncher. Use a native install (AUR, Copr, AppImage...).</value>
+    </data>
+    <data name="ProtonVRForcedOn" xml:space="preserve">
+        <value>VR is enabled for this session by XL_PROTON_VR, regardless of this setting.</value>
+    </data>
+    <data name="ProtonVRForcedOff" xml:space="preserve">
+        <value>VR is disabled for this session by XL_PROTON_VR, regardless of this setting.</value>
+    </data>
     <data name="GPLAsyncSetting" xml:space="preserve">
         <value>Enable GPLAsync Cache</value>
     </data>

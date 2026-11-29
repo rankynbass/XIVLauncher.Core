@@ -109,6 +109,20 @@ public class SettingsTabWine : SettingsTab
                 CheckVisibility = () => startupTypeSetting.Value == RBWineStartupType.Proton || (startupTypeSetting.Value == RBWineStartupType.Custom && WineSettings.IsValidProtonBinaryPath(wineCustomBinaryPath.Value)),
             },
 
+            new SettingsEntry<bool>(Strings.ProtonVRSetting, Strings.ProtonVRSettingDescription, () => Program.Config.RB_ProtonVREnabled ?? false, b => Program.Config.RB_ProtonVREnabled = b)
+            {
+                CheckVisibility = () => startupTypeSetting.Value == RBWineStartupType.Proton || (startupTypeSetting.Value == RBWineStartupType.Custom && WineSettings.IsValidProtonBinaryPath(wineCustomBinaryPath.Value)),
+                CheckEnabled = () => !CoreEnvironmentSettings.IsFlatpak,
+                CheckWarning = b =>
+                {
+                    if (CoreEnvironmentSettings.IsFlatpak)
+                        return Strings.ProtonVRFlatpakUnsupported;
+                    if (CoreEnvironmentSettings.UseProtonVR.HasValue)
+                        return CoreEnvironmentSettings.UseProtonVR.Value ? Strings.ProtonVRForcedOn : Strings.ProtonVRForcedOff;
+                    return null;
+                },
+            },
+
             new SettingsEntry<string>(Strings.WineDebugAdditionalVarSetting, Strings.WineDebugAdditionalVarSettingDescription, () => Program.Config.WineDebugVars ?? string.Empty, s => Program.Config.WineDebugVars = s),
 
             new SettingsEntry<bool>(Strings.GamescopeEnabled, Strings.GameScopeEnabledDescription, () => Program.Config.RB_GamescopeEnabled ?? false, b => Program.Config.RB_GamescopeEnabled = b)

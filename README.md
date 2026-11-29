@@ -69,6 +69,16 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/rankynbass/XIVLauncher.Cor
 
 If you're having trouble, you can [join the XIVLauncher Discord server](https://discord.gg/3NMcUV5), grab the Steam Deck & Linux and join the #xlcore-questions channel. I'm online most days and can usually help out, and there are a number of other people who may also be willing. Please don't use the GitHub issues for troubleshooting unless you're sure that your problem is an actual issue with XIVLauncher-RB.
 
+## VR (SteamVR / OpenXR)
+The "Initialize VR" option in the Wine settings tab lets VR plugins (such as FFXIV VR) use your headset through SteamVR when the game runs with Proton. Start SteamVR before launching the game.
+
+How it works: XIVLauncher-RB normally starts the game with `proton runinprefix`, which skips the VR setup Proton does when Steam launches a game. With this option, the game is started through Proton's own `steam.exe` (with `SteamGameId` set), and the OpenVR paths are written to the prefix the same way `proton run` does. `steam.exe` then initializes the `HKCU\Software\Wine\VR` registry key that wineopenxr and DXVK need.
+
+Limitations:
+- **Flatpak**: not supported. The flatpak sandbox has its own PID namespace, and SteamVR drops clients whose PID doesn't exist on the host, so the option is disabled in the flatpak. Use a native install instead.
+- **Wayland**: Proton's Wayland driver can't create the game's DirectX device with the VR extensions, so the game is started with X11 (XWayland) while VR is enabled.
+- **Proton only**: the option has no effect with Wine.
+
 ## Useful Environment Variables
 | Variable      | Description    |
 | ------------- | -------------- |
@@ -79,6 +89,7 @@ If you're having trouble, you can [join the XIVLauncher Discord server](https://
 | `XL_DECK` | Force XIVLauncher-RB to pretend it's Steam Deck. Does not enable the Steam keyboard. |
 | `XL_GAMEMODE` | Forces XIVLauncher-RB to pretend it's in Steam Deck Game Mode. Also does not enable the Steam keyboard. |
 | `XL_USE_STEAM` | Set to 0 or 1 to enable or disable steam API checks. |
+| `XL_PROTON_VR` | Set to 1 or 0 to force the "Initialize VR" option on or off for this session, without changing the saved setting. Ignored in the flatpak. |
 | `XL_APPID` | Set to a steam AppID number to hook that application instead of FFXIV or the free trial. Ignored when using XLM. |
 | `XL_NVNGXPATH` | Set a custom path for the folder containing nvngx.dll and _nvngx.dll. Most useful for NixOS, which has unusual paths. |
 | `XL_DISTRO` | Override the wine package to download. Valid values are `arch`, `fedora`, and `ubuntu`. |
