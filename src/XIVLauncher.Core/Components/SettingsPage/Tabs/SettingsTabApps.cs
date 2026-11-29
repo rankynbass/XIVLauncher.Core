@@ -12,11 +12,11 @@ public class SettingsTabApps : SettingsTab
         Entries = new SettingsEntry[]
         {
             new SettingsEntry<bool>("Enable App #1", "", () => Program.Config.RB_App1Enabled ?? false, b => Program.Config.RB_App1Enabled = b),
-            new SettingsEntry<string>("App #1", "Set a path for an exe file that you want launched with FFXIV. Warning: If it's invalid, the game may hang.", () => Program.Config.RB_App1 ?? string.Empty, s => Program.Config.RB_App1 = s)
+            new SettingsEntry<FileInfo>("App #1", "Set a path for an exe file that you want launched with FFXIV. Warning: If it's invalid, the game may hang.", () => Program.Config.RB_App1, s => Program.Config.RB_App1 = s)
             {
                 CheckWarning = s =>
                 {
-                    if(!File.Exists(s) && !string.IsNullOrWhiteSpace(s))
+                    if (s is not null && !string.IsNullOrWhiteSpace(s.FullName) && !File.Exists(s.FullName))
                         return "That program doesn't exist.";
                     return null;
                 },
@@ -34,11 +34,11 @@ public class SettingsTabApps : SettingsTab
             },
 
             new SettingsEntry<bool>("Enable App #2", "", () => Program.Config.RB_App2Enabled ?? false, b => Program.Config.RB_App2Enabled = b),
-            new SettingsEntry<string>("App #2", "Set a path for an exe file that you want launched with FFXIV. Warning: If it's invalid, the game may hang.", () => Program.Config.RB_App2 ?? string.Empty, s => Program.Config.RB_App2 = s)
+            new SettingsEntry<FileInfo>("App #2", "Set a path for an exe file that you want launched with FFXIV. Warning: If it's invalid, the game may hang.", () => Program.Config.RB_App2, s => Program.Config.RB_App2 = s)
             {
                 CheckWarning = s =>
                 {
-                    if(!File.Exists(s) && !string.IsNullOrWhiteSpace(s))
+                    if (s is not null && !string.IsNullOrWhiteSpace(s.FullName) && !File.Exists(s.FullName))
                         return "That program doesn't exist.";
                     return null;
                 },
@@ -56,11 +56,11 @@ public class SettingsTabApps : SettingsTab
             },
 
             new SettingsEntry<bool>("Enable App #3", "", () => Program.Config.RB_App3Enabled ?? false, b => Program.Config.RB_App3Enabled = b),
-            new SettingsEntry<string>("App #3", "Set a path for an exe file that you want launched with FFXIV. Warning: If it's invalid, the game may hang.", () => Program.Config.RB_App3 ?? string.Empty, s => Program.Config.RB_App3 = s)
+            new SettingsEntry<FileInfo>("App #3", "Set a path for an exe file that you want launched with FFXIV. Warning: If it's invalid, the game may hang.", () => Program.Config.RB_App3, s => Program.Config.RB_App3 = s)
             {
                 CheckWarning = s =>
                 {
-                    if(!File.Exists(s) && !string.IsNullOrWhiteSpace(s))
+                    if (s is not null && !string.IsNullOrWhiteSpace(s.FullName) && !File.Exists(s.FullName))
                         return "That program doesn't exist.";
                     return null;
                 },

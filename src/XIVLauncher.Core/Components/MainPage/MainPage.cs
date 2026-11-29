@@ -741,12 +741,12 @@ public class MainPage : Page
             if (isFailed)
                 return null!;
 
-            if (App.Settings.RB_App1Enabled.Value && !string.IsNullOrWhiteSpace(App.Settings.RB_App1))
-                Program.CompatibilityTools.RunInPrefix("\"" + App.Settings.RB_App1 + "\"" + App.Settings.RB_App1Args, wineD3D: App.Settings.RB_App1WineD3D.Value);
-            if (App.Settings.RB_App2Enabled.Value && !string.IsNullOrWhiteSpace(App.Settings.RB_App2))
-                Program.CompatibilityTools.RunInPrefix("\"" + App.Settings.RB_App2 + "\"" + App.Settings.RB_App2Args, wineD3D: App.Settings.RB_App2WineD3D.Value);
-            if (App.Settings.RB_App3Enabled.Value && !string.IsNullOrWhiteSpace(App.Settings.RB_App3))
-                Program.CompatibilityTools.RunInPrefix("\"" + App.Settings.RB_App3 + "\"" + App.Settings.RB_App3Args, wineD3D: App.Settings.RB_App3WineD3D.Value);
+            if (App.Settings.RB_App1Enabled.Value && App.Settings.RB_App1 is not null)
+                Program.CompatibilityTools.RunInPrefix("\"" + App.Settings.RB_App1.FullName + "\"" + App.Settings.RB_App1Args, wineD3D: App.Settings.RB_App1WineD3D.Value);
+            if (App.Settings.RB_App2Enabled.Value && App.Settings.RB_App2 is not null)
+                Program.CompatibilityTools.RunInPrefix("\"" + App.Settings.RB_App2.FullName + "\"" + App.Settings.RB_App2Args, wineD3D: App.Settings.RB_App2WineD3D.Value);
+            if (App.Settings.RB_App3Enabled.Value && App.Settings.RB_App3 is not null)
+                Program.CompatibilityTools.RunInPrefix("\"" + App.Settings.RB_App3.FullName + "\"" + App.Settings.RB_App3Args, wineD3D: App.Settings.RB_App3WineD3D.Value);
                 
             // Start RPC bridge
             if (App.Settings.UseDiscordRpcBridge ?? false)

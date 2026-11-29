@@ -90,11 +90,11 @@ public class SettingsTabDxvk : SettingsTab
 
             new SettingsEntry<string>(Strings.MangoHudStringSetting, Strings.MangoHudStringSettingDescription, () => Program.Config.RB_MangoHudCustomString ?? "", s => Program.Config.RB_MangoHudCustomString = s),
 
-            new SettingsEntry<string>(Strings.MangoHudFileSetting, Strings.MangoHudFileSettingDescription, () => Program.Config.RB_MangoHudCustomFile ?? "", s => Program.Config.RB_MangoHudCustomFile = s)
+            new SettingsEntry<FileInfo>(Strings.MangoHudFileSetting, Strings.MangoHudFileSettingDescription, () => Program.Config.RB_MangoHudCustomFile, s => Program.Config.RB_MangoHudCustomFile = s)
             {
                 CheckWarning = s =>
                 {                   
-                    if (!File.Exists(s))
+                    if (s is not null && !File.Exists(s.FullName))
                         return Strings.MangoHudFileNotFound;
                     return null;
                 }

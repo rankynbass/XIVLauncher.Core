@@ -177,7 +177,6 @@ sealed class Program
         Config.RB_GPLAsyncCacheEnabled ??= true;
         Config.RB_HudType ??= RBHudType.None;
         Config.RB_DxvkHudCustom ??= "1";
-        Config.RB_MangoHudCustomFile ??= "";
         Config.RB_MangoHudCustomString ??= Dxvk.MANGOHUD_DEFAULT_STRING;
         Config.RB_DxvkFrameRate ??= 0;
         Config.RB_UseVulkanWineD3D ??= false;
@@ -189,15 +188,12 @@ sealed class Program
         Config.RB_ProtonLoggingEnabled ??= false;
 
         // RB-patched App launcher
-        Config.RB_App1 ??= "";
         Config.RB_App1Enabled ??= false;
         Config.RB_App1Args ??= "";
         Config.RB_App1WineD3D ??= false;
-        Config.RB_App2 ??= "";
         Config.RB_App2Enabled ??= false;
         Config.RB_App2Args ??= "";
         Config.RB_App2WineD3D ??= false;
-        Config.RB_App3 ??= "";
         Config.RB_App3Enabled ??= false;
         Config.RB_App3Args ??= "";
         Config.RB_App3WineD3D ??= false;
@@ -480,7 +476,7 @@ sealed class Program
             RBHudType.Fps => "fps",
             RBHudType.Full => "full",
             RBHudType.Custom => Config.RB_DxvkHudCustom ?? "1",
-            RBHudType.MHCustomFile => Config.RB_MangoHudCustomFile ?? "",
+            RBHudType.MHCustomFile => Config.RB_MangoHudCustomFile?.FullName ?? "",
             RBHudType.MHCustomString => Config.RB_MangoHudCustomString ?? "",
             RBHudType.MHDefault => "",
             RBHudType.MHFull => "full",
@@ -678,10 +674,11 @@ sealed class Program
 
         // RB-specific paths
         Config.RB_WineBinaryPath = StorageHelper.FixConfigPath(Config.RB_WineBinaryPath);
-        Config.RB_MangoHudCustomFile = StorageHelper.FixConfigPath(Config.RB_MangoHudCustomFile);
-        Config.RB_App1 = StorageHelper.FixConfigPath(Config.RB_App1);
-        Config.RB_App2 = StorageHelper.FixConfigPath(Config.RB_App2);
-        Config.RB_App3 = StorageHelper.FixConfigPath(Config.RB_App3);
+        static FileInfo? FixFile(FileInfo? f) => f is null ? null : new FileInfo(StorageHelper.FixConfigPath(f.FullName));
+        Config.RB_MangoHudCustomFile = FixFile(Config.RB_MangoHudCustomFile);
+        Config.RB_App1 = FixFile(Config.RB_App1);
+        Config.RB_App2 = FixFile(Config.RB_App2);
+        Config.RB_App3 = FixFile(Config.RB_App3);
     }
 
     public static void ResetUIDCache(bool tsbutton = false) => launcherApp.UniqueIdCache.Reset();
