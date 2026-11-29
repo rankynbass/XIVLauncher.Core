@@ -16,7 +16,7 @@ internal class DirectoryInfoParser : ITypeParser
 
     public bool TryParse(string? value, Type t, out object? result)
     {
-        if (value == null)
+        if (string.IsNullOrEmpty(value))
         {
             result = null;
             return false;

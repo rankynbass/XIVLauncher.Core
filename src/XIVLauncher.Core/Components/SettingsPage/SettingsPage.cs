@@ -22,7 +22,9 @@ public class SettingsPage : Page
             new SettingsTabGame(app),
             new SettingsTabPatching(app),
             new SettingsTabWine(app),
+            new SettingsTabDxvk(app),
             new SettingsTabDalamud(app),
+            new SettingsTabApps(app),
             new SettingsTabAbout(app),
             new SettingsTabDebug(app),
             new SettingsTabTroubleshooting(app),
@@ -43,6 +45,8 @@ public class SettingsPage : Page
 
     public override void Draw()
     {
+        ImGui.BeginDisabled(Program.SDLFilePickerOpen);
+
         if (ImGui.BeginTabBar("###settingsTabs"))
         {
             if (string.IsNullOrEmpty(this.searchInput))
@@ -157,5 +161,7 @@ public class SettingsPage : Page
         ImGui.InputTextWithHint("###searchInput", Strings.SearchForSettings, ref this.searchInput, 100);
 
         base.Draw();
+
+        ImGui.EndDisabled();
     }
 }

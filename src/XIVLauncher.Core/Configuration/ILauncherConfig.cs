@@ -129,7 +129,7 @@ public interface ILauncherConfig
     
     public string? RB_DxvkHudCustom { get; set; }
 
-    public string? RB_MangoHudCustomFile { get; set; }
+    public FileInfo? RB_MangoHudCustomFile { get; set; }
 
     public string? RB_MangoHudCustomString { get; set; }
 
@@ -151,7 +151,7 @@ public interface ILauncherConfig
 
     #region RBpatchedApps
     
-    public string? RB_App1 { get; set; }
+    public FileInfo? RB_App1 { get; set; }
 
     public bool? RB_App1Enabled { get; set; }
 
@@ -159,7 +159,7 @@ public interface ILauncherConfig
 
     public bool? RB_App1WineD3D { get; set; }
 
-    public string? RB_App2 { get; set; }
+    public FileInfo? RB_App2 { get; set; }
 
     public bool? RB_App2Enabled { get; set; }
 
@@ -167,7 +167,7 @@ public interface ILauncherConfig
 
     public bool? RB_App2WineD3D { get; set; }
 
-    public string? RB_App3 { get; set; }
+    public FileInfo? RB_App3 { get; set; }
 
     public bool? RB_App3Enabled { get; set; }
 
