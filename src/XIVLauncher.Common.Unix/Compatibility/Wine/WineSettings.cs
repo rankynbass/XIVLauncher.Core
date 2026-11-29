@@ -91,6 +91,8 @@ public class WineSettings
             EnvVars.Add("STEAM_COMPAT_INSTALL_PATH", Paths.GameFolder.FullName);
             EnvVars.Add("PROTON_NO_NTSYNC", NTSyncOn ? "0" : "1");
             EnvVars.Add("PROTON_USE_NTSYNC", NTSyncOn ? "1" : "0");
+            // Workaround for GE-Proton11-14 and later. Dalamud crashes if this is not set.
+            EnvVars.Add("PROTON_NO_D7VK", "1");
 
             if (!FsyncOn)
             {
