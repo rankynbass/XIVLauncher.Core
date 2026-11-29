@@ -51,7 +51,9 @@ public class SettingsEntry<T> : SettingsEntry
             var nativeBuffer = value?.FullName ?? string.Empty;
 
             var style = ImGui.GetStyle();
-            var browseButtonWidth = ImGui.CalcTextSize(Strings.FileDialogBrowse).X + style.FramePadding.X * 2f;
+            ImGui.PushFont(FontManager.IconFont, 0.0f);
+            var browseButtonWidth = ImGui.CalcTextSize(FontAwesomeIcon.Folder.ToIconString()).X + style.FramePadding.X * 2f;
+            ImGui.PopFont();
 
             ImGui.PushItemWidth(ImGui.CalcItemWidth() - browseButtonWidth - style.ItemSpacing.X);
 
@@ -63,7 +65,8 @@ public class SettingsEntry<T> : SettingsEntry
             ImGui.PopItemWidth();
             ImGui.SameLine();
 
-            if (ImGui.Button($"{Strings.FileDialogBrowse}###{Id.ToString()}Browse"))
+            ImGui.PushFont(FontManager.IconFont, 0.0f);
+            if (ImGui.Button($"{FontAwesomeIcon.Folder.ToIconString()}###{Id.ToString()}Browse"))
             {
                 var entry = this;
 
@@ -91,6 +94,7 @@ public class SettingsEntry<T> : SettingsEntry
                     SDL.ShowOpenFolderDialog(folderCallbackKeepAlive, null, Program.Window, value?.FullName ?? Program.storage.Root.FullName, true);
                 }
             }
+            ImGui.PopFont();
         }
 
         if (type == typeof(FileInfo))
@@ -101,7 +105,9 @@ public class SettingsEntry<T> : SettingsEntry
             var nativeBuffer = value?.FullName ?? string.Empty;
 
             var style = ImGui.GetStyle();
-            var browseButtonWidth = ImGui.CalcTextSize(Strings.FileDialogBrowse).X + style.FramePadding.X * 2f;
+            ImGui.PushFont(FontManager.IconFont, 0.0f);
+            var browseButtonWidth = ImGui.CalcTextSize(FontAwesomeIcon.File.ToIconString()).X + style.FramePadding.X * 2f;
+            ImGui.PopFont();
 
             ImGui.PushItemWidth(ImGui.CalcItemWidth() - browseButtonWidth - style.ItemSpacing.X);
 
@@ -113,7 +119,8 @@ public class SettingsEntry<T> : SettingsEntry
             ImGui.PopItemWidth();
             ImGui.SameLine();
 
-            if (ImGui.Button($"{Strings.FileDialogBrowse}###{Id.ToString()}Browse"))
+            ImGui.PushFont(FontManager.IconFont, 0.0f);
+            if (ImGui.Button($"{FontAwesomeIcon.File.ToIconString()}###{Id.ToString()}Browse"))
             {
                 var entry = this;
 
@@ -149,6 +156,7 @@ public class SettingsEntry<T> : SettingsEntry
                     Marshal.FreeCoTaskMem((nint)patternPtr);
                 }
             }
+            ImGui.PopFont();
         }
         else if (type == typeof(string))
         {
