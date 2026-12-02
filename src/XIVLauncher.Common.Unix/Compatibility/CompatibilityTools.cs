@@ -24,6 +24,9 @@ public class CompatibilityTools
     private const uint NVAPI_CLEANUP_THRESHHOLD = 5;
     private const uint WINE_CLEANUP_THRESHHOLD = 10;
 
+    private const string DefaultOptiScalerName = "dxgi.dll";
+    private const int PrefixSetupTimeoutMs = 180_000;
+
     private readonly DirectoryInfo storageDirectory;
     private readonly DirectoryInfo wineDirectory;
     private readonly DirectoryInfo dxvkDirectory;
@@ -233,16 +236,12 @@ public class CompatibilityTools
 
     public void EnsurePrefix()
     {
-        var verb = "runinprefix";
-        // For proton, if the prefix hasn't been initialized, we need to use "proton run" instead of "proton runinprefix"
-        // That will generate these files.
-        if (!File.Exists(Path.Combine(Settings.Prefix.FullName, "config_info")) &&
-            !File.Exists(Path.Combine(Settings.Prefix.FullName, "pfx.lock")) &&
-            !File.Exists(Path.Combine(Settings.Prefix.FullName, "tracked_files")) &&
-            !File.Exists(Path.Combine(Settings.Prefix.FullName, "version")))
-        {
-            verb = "run";
-        }
+        var setupPass = Settings.IsProton && PrefixNeedsSetup();
+        var verb = setupPass ? "waitforexitandrun" : "runinprefix";
+
+        if (setupPass)
+            Log.Information("[WINE] Setting up prefix with {Release}", Settings.WineRelease.Label);
+
         if (Directory.Exists(Path.Combine(Settings.Prefix.FullName, "drive_c", "windows", "system32")))
         {
             // There are too many versions of lsteamclient floating around.
@@ -260,29 +259,107 @@ public class CompatibilityTools
                 Log.Information("[WINE] lsteamclient.dll is not present in this release of wine. Deleting (if present).");
             }
         }
-        RunWithoutRuntime("cmd /c dir %userprofile%/Documents > nul", verb, false).WaitForExit();
-        
+        var environment = setupPass ? new Dictionary<string, string> { ["PROTONFIXES_DISABLE"] = "1" } : null;
+        using var setupProcess = RunWithoutRuntime("cmd /c dir %userprofile%/Documents > nul", verb, false, environment);
 
+        if (!setupPass)
+        {
+            setupProcess.WaitForExit();
+            return;
+        }
+
+        if (!setupProcess.WaitForExit(PrefixSetupTimeoutMs))
+        {
+            try
+            {
+                setupProcess.Kill(true);
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "[WINE] Failed to kill the prefix setup process");
+            }
+
+            throw new TimeoutException($"Prefix setup did not finish within {PrefixSetupTimeoutMs / 1000} seconds. The prefix may still be in use.");
+        }
+
+        if (setupProcess.ExitCode != 0)
+            throw new InvalidOperationException($"Prefix setup exited with code {setupProcess.ExitCode}.");
+
+        Log.Information("[WINE] Prefix setup finished");
     }
 
-    public Process RunWithoutRuntime(string command, string verb = "runinprefix", bool redirect = true)
+    private bool PrefixNeedsSetup()
+    {
+        var prefixDirectory = Settings.Prefix.FullName;
+        var prefixInitialized = File.Exists(Path.Combine(prefixDirectory, "config_info"))
+            || File.Exists(Path.Combine(prefixDirectory, "pfx.lock"))
+            || File.Exists(Path.Combine(prefixDirectory, "tracked_files"))
+            || File.Exists(Path.Combine(prefixDirectory, "version"));
+
+        if (!prefixInitialized)
+            return true;
+
+        var protonDirectory = Path.GetDirectoryName(Settings.WinePath);
+        try
+        {
+            var recorded = File.ReadAllText(Path.Combine(prefixDirectory, "config_info"));
+            if (protonDirectory is { Length: > 0 } &&
+                !recorded.Contains(protonDirectory + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+                return true;
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+        {
+            Log.Debug(ex, "[WINE] Could not read config_info, prefix setup is required");
+            return true;
+        }
+
+        return OptiScalerRequested() && !OptiScalerInstalled;
+    }
+
+    private static bool OptiScalerRequested()
+    {
+        var value = Environment.GetEnvironmentVariable("PROTON_USE_OPTISCALER");
+        return !string.IsNullOrEmpty(value) && value != "0";
+    }
+
+    private static string OptiScalerName
+    {
+        get
+        {
+            var requested = Environment.GetEnvironmentVariable("PROTON_OPTISCALER_NAME");
+            return requested ?? DefaultOptiScalerName;
+        }
+    }
+
+    private string OptiScalerDllPath => Path.Combine(Settings.Prefix.FullName, "drive_c", "windows", "system32", "umu", OptiScalerName);
+
+    private bool OptiScalerInstalled => File.Exists(OptiScalerDllPath);
+
+    public Process RunWithoutRuntime(string command, string verb = "runinprefix", bool redirect = true, IDictionary<string, string> environment = null)
     {
         if (!Settings.IsProton)
-            return RunInPrefix(command, redirectOutput: redirect, writeLog: redirect);
+            return RunInPrefix(command, environment: environment, redirectOutput: redirect, writeLog: redirect);
         var psi = new ProcessStartInfo(Wine64Path);
-        psi.RedirectStandardOutput = true;
-        psi.RedirectStandardError = true;
+        psi.RedirectStandardOutput = redirect;
+        psi.RedirectStandardError = redirect;
         psi.UseShellExecute = false;
         // Need to set these or proton will refuse to run.
-        foreach (var kvp in Settings.EnvVars)
-            psi.Environment.Add(kvp);
-        psi.Environment.Add("WINEDLLOVERRIDES", Settings.WineDLLOverrides + (isDxvkEnabled ? "n,b" : "b"));
-        psi.Environment.Add("STEAM_COMPAT_DATA_PATH", Settings.Prefix.FullName);
-        psi.Environment.Add("STEAM_COMPAT_CLIENT_INSTALL_PATH", Settings.Paths.SteamFolder.FullName);
+        MergeDictionaries(psi.EnvironmentVariables, Settings.EnvVars);
+        psi.Environment["WINEDLLOVERRIDES"] = Settings.WineDLLOverrides + (isDxvkEnabled ? "n,b" : "b");
+        psi.Environment["STEAM_COMPAT_DATA_PATH"] = Settings.Prefix.FullName;
+        psi.Environment["STEAM_COMPAT_CLIENT_INSTALL_PATH"] = Settings.Paths.SteamFolder.FullName;
+        MergeDictionaries(psi.EnvironmentVariables, environment);
         psi.Arguments = verb + " " + command;
         var quickRun = new Process();
         quickRun.StartInfo = psi;
+        quickRun.ErrorDataReceived += (_, line) =>
+        {
+            if (!string.IsNullOrEmpty(line.Data))
+                Log.Debug("[WINE] {Message}", line.Data);
+        };
         quickRun.Start();
+        if (redirect)
+            quickRun.BeginErrorReadLine();
         Log.Verbose("Running without runtime: {FileName} {Arguments}", psi.FileName, psi.Arguments);
         return quickRun;
     }
@@ -452,6 +529,19 @@ public class CompatibilityTools
 
         wineEnvironmentVariables.Add("LD_PRELOAD", ldPreload);
 
+        if (Settings.IsProton && OptiScalerRequested())
+        {
+            if (OptiScalerInstalled)
+            {
+                wineEnvironmentVariables["WINE_OPTISCALER_NAME"] = OptiScalerName;
+                Log.Verbose("[OPTISCALER] Injecting {Name} from {Path}", OptiScalerName, OptiScalerDllPath);
+            }
+            else
+            {
+                Log.Warning("[OPTISCALER] PROTON_USE_OPTISCALER is set but {Path} does not exist", OptiScalerDllPath);
+            }
+        }
+
         MergeDictionaries(psi.EnvironmentVariables, wineEnvironmentVariables);
         MergeDictionaries(psi.EnvironmentVariables, Settings.EnvVars);
         MergeDictionaries(psi.EnvironmentVariables, environment);
@@ -570,7 +660,7 @@ public class CompatibilityTools
     public void AddRegistryKey(string key, string value, string data)
     {
         var args = $"reg add \"{key}\" /v \"{value}\" /d \"{data}\" /f";
-        var wineProcess = RunWithoutRuntime(args);
+        using var wineProcess = RunWithoutRuntime(args, redirect: false);
         wineProcess.WaitForExit();
         Log.Verbose($"[WINE] Registry key added: {key}\\{value} = {data}");
     }
